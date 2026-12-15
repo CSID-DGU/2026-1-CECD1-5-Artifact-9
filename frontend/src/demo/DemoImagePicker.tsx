@@ -90,6 +90,8 @@ export default function DemoImagePicker({ initialTask, lockTask = false, onClose
               onClick={() => void pick(preset)}
               disabled={loadingKey !== null}
               aria-label={`예시 ${preset.no} ${preset.label}`}
+              data-demo-id="picker-preset"
+              data-demo-key={preset.key}
               className="group flex flex-col overflow-hidden rounded border border-gray-700 bg-side-bg text-left transition-colors hover:border-blue-400 disabled:cursor-wait disabled:opacity-60"
             >
               <span className="relative block aspect-square w-full overflow-hidden bg-gray-950">

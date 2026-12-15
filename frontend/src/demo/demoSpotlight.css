@@ -1,0 +1,52 @@
+/*
+ * 데모 체험 가이드가 '지금 누를 곳'에 두르는 테두리와 말풍선(DemoSpotlight.tsx)의 움직임.
+ * 모양은 Tailwind 클래스로 쓰고, 유틸리티로 못 쓰는 키프레임만 여기 둔다.
+ * DemoSpotlight 가 불러오므로 데모 코드와 함께 따로 받아진다 — 데모가 아니면 이 스타일은 페이지에 없다.
+ */
+
+/* 테두리가 바깥으로 번지며 사라진다. 대상 크기와 상관없이 같은 폭(12px)만 퍼지게 그림자로 그린다 — scale 로 키우면 넓은 줄에서 너무 커진다. */
+@keyframes demo-spot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(252 211 77 / 0.85), 0 0 16px 2px rgb(252 211 77 / 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgb(252 211 77 / 0), 0 0 16px 2px rgb(252 211 77 / 0.5);
+  }
+}
+
+@keyframes demo-spot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.demo-spot-ring {
+  box-shadow: 0 0 16px 2px rgb(252 211 77 / 0.5);
+  animation: demo-spot-in 0.2s ease-out, demo-spot-pulse 1.5s ease-out 0.2s infinite;
+}
+
+.demo-spot-label {
+  animation: demo-spot-in 0.2s ease-out;
+}
+
+/* '움직임 줄이기'를 켠 사람에게는 깜빡이지 않는 테두리만 보인다. */
+@media (prefers-reduced-motion: reduce) {
+  .demo-spot-ring,
+  .demo-spot-label {
+    animation: none;
+  }
+}
+
+/*
+ * 증명서를 인쇄할 때는 표시를 빼야 한다. index.css 는 인쇄 때 문서만 남기려고 나머지를 visibility: hidden 으로 감추는데,
+ * 표시는 추적기가 visibility 를 요소에 직접 써서 그 규칙을 이긴다 — 그대로 두면 종이에 노란 테두리가 찍힌다.
+ */
+@media print {
+  .demo-spot {
+    display: none !important;
+  }
+}

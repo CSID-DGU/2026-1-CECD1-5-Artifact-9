@@ -670,6 +670,7 @@ export default function Reception() {
               value={name}
               onChange={setName}
               disabled={formDisabled}
+              data-demo-id="reception-name"
             />
             <SelectField
               label="성별"
@@ -766,7 +767,12 @@ export default function Reception() {
           <Button type="secondary" onClick={handleReset} disabled={isSubmitting}>
             초기화
           </Button>
-          <Button onClick={handleSubmit} disabled={!canSubmit}>
+          <Button
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            data-demo-id="reception-submit"
+            data-demo-key={isExisting ? "existing" : "new"}
+          >
             {isSubmitting
               ? "접수 중..."
               : isExisting

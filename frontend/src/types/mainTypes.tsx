@@ -1,6 +1,16 @@
 import React from "react";
 
-export type BtnProps = {
+/**
+ * 데모 체험 가이드가 화면에서 이 요소를 찾을 때 쓰는 표식(demo/guideActions.ts).
+ * DOM 에 data-demo-id(무엇) · data-demo-key(목록의 어느 것) 속성으로만 남는다 — 화면 동작과 모양은 그대로다.
+ * 버튼 글자나 CSS 클래스로 찾으면 문구·모양을 고칠 때마다 안내가 끊겨서 따로 둔다.
+ */
+export type DemoMark = {
+  "data-demo-id"?: string;
+  "data-demo-key"?: string | number;
+};
+
+export type BtnProps = DemoMark & {
   children: React.ReactNode;
   type?: "primary" | "secondary";
   onClick?: () => void;
@@ -9,7 +19,7 @@ export type BtnProps = {
   buttonType?: "button" | "submit" | "reset";
 };
 
-export type InputProps = {
+export type InputProps = DemoMark & {
   label: string;
   placeholder?: string;
   value?: string;
@@ -41,5 +51,5 @@ export type TabsProps = {
 export type TableProps = {
   headers: string[];
   data: React.ReactNode[][];
-  getRowProps?: (row: React.ReactNode[], rowIdx: number) => React.HTMLAttributes<HTMLTableRowElement>;
+  getRowProps?: (row: React.ReactNode[], rowIdx: number) => React.HTMLAttributes<HTMLTableRowElement> & DemoMark;
 };

@@ -7,6 +7,8 @@ export const Button = ({
   disabled = false,
   className = "",
   buttonType = "button",
+  "data-demo-id": demoId,
+  "data-demo-key": demoKey,
 }: BtnProps) => {
   const base = "px-4 py-2 rounded-lg text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50";
   const styles = {
@@ -19,6 +21,8 @@ export const Button = ({
       onClick={onClick}
       disabled={disabled}
       className={`${base} ${styles[type]} ${className}`}
+      data-demo-id={demoId}
+      data-demo-key={demoKey}
     >
       {children}
     </button>
