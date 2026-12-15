@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "../api/errors";
+import type { DemoMark } from "../types/mainTypes";
 
 export type SearchItem = {
   id: number;
@@ -14,9 +15,11 @@ type Props = {
   title: string;
   placeholder?: string;
   onSearch: (query: string, size: number) => Promise<{ content: SearchItem[] }>;
+  /** 데모 체험 가이드가 어느 검색 창인지(상병·약품) 가릴 때 쓰는 표식. 동작에는 영향이 없다. */
+  "data-demo-key"?: DemoMark["data-demo-key"];
 };
 
-export function SearchModal({ isOpen, onClose, onSelect, title, placeholder, onSearch }: Props) {
+export function SearchModal({ isOpen, onClose, onSelect, title, placeholder, onSearch, "data-demo-key": demoKey }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -56,7 +59,7 @@ export function SearchModal({ isOpen, onClose, onSelect, title, placeholder, onS
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center" data-demo-id="search-modal" data-demo-key={demoKey}>
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
 
@@ -84,11 +87,13 @@ export function SearchModal({ isOpen, onClose, onSelect, title, placeholder, onS
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             placeholder={placeholder ?? "검색어 입력 후 Enter 또는 검색 버튼"}
             className="flex-1 px-3 py-2 rounded bg-side-bg border border-gray-600 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors"
+            data-demo-id="search-input"
           />
           <button
             onClick={handleSearch}
             disabled={isSearching || !query.trim()}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-xs text-white rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+            data-demo-id="search-submit"
           >
             {isSearching ? "검색중..." : "검색"}
           </button>
@@ -105,7 +110,7 @@ export function SearchModal({ isOpen, onClose, onSelect, title, placeholder, onS
               검색어를 입력하고 검색하세요 (예: 흑색종, 타크로리무스)
             </p>
           ) : results.length === 0 ? (
-            <p className="px-4 py-10 text-xs text-gray-400 text-center">
+            <p className="px-4 py-10 text-xs text-gray-400 text-center" data-demo-id="search-empty">
               검색 결과가 없습니다
             </p>
           ) : (
@@ -123,6 +128,7 @@ export function SearchModal({ isOpen, onClose, onSelect, title, placeholder, onS
                     key={item.id}
                     className="hover:bg-gray-800/60 transition-colors cursor-pointer"
                     onClick={() => { onSelect(item); onClose(); }}
+                    data-demo-id="search-row"
                   >
                     <td className="px-4 py-2.5 font-mono text-blue-300">{item.code}</td>
                     <td className="px-4 py-2.5 text-gray-100">{item.nameKr}</td>

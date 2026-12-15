@@ -653,6 +653,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
         title="KCD 상병코드 검색"
         placeholder="상병명 검색 (예: 흑색종, 건선, 습진)"
         onSearch={searchKcdDiseases}
+        data-demo-key="kcd"
       />
 
       {/* 약품 검색 모달 */}
@@ -663,9 +664,16 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
         title="약품 검색"
         placeholder="약품명 검색 (예: 타크로리무스, 스테로이드)"
         onSearch={searchDrugs}
+        data-demo-key="drug"
       />
 
-      <div className="flex-1 min-h-0 p-[6px] flex gap-[6px] overflow-hidden">
+      {/* data-demo-* 는 데모 체험 가이드가 읽는 표식이다(demo/guideActions.ts) — 지금 연 내원과 요청 중인지를 알린다. 동작에는 영향이 없다. */}
+      <div
+        className="flex-1 min-h-0 p-[6px] flex gap-[6px] overflow-hidden"
+        data-demo-id="clinic"
+        data-demo-key={selectedVisit?.id}
+        data-demo-busy={isActionLoading ? "" : undefined}
+      >
 
         {/* Left Column */}
         <section className="w-[340px] flex shrink-0 flex-col gap-[6px] overflow-hidden">
@@ -787,7 +795,11 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
         {/* Center Column */}
         <section className="flex-1 min-w-0 flex flex-col gap-[6px] overflow-hidden">
           <Card title="진료 현황" className="shrink-0" contentClassName="!p-2 [&_td]:!px-3 [&_td]:!py-1.5 [&_th]:!px-3 [&_th]:!py-1.5">
-            <div className="flex border-b border-gray-700 mb-2 pb-1 gap-2">
+            <div
+              className="flex border-b border-gray-700 mb-2 pb-1 gap-2"
+              data-demo-id="clinic-tabs"
+              data-demo-key={activeTab === "대기" ? "waiting" : "done"}
+            >
               {(["대기", "완료"] as const).map((tab) => (
                 <button
                   key={tab}
@@ -797,6 +809,8 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                   }}
                   className={`px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${activeTab === tab ? "bg-blue-600 text-white font-bold" : "bg-gray-800 text-gray-400 hover:bg-gray-700"
                     }`}
+                  data-demo-id="clinic-tab"
+                  data-demo-key={tab === "대기" ? "waiting" : "done"}
                 >
                   {tab === "대기" ? "진료대기" : "진료완료"}
                 </button>
@@ -869,6 +883,8 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                         ? "hover:bg-blue-500/10"
                         : ""
                     }`,
+                  "data-demo-id": "clinic-visit-row",
+                  "data-demo-key": visit.id,
                 };
               }}
             />
@@ -884,6 +900,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                     disabled={!canUploadImage || isActionLoading}
                     className={`px-3 py-2 rounded-lg text-xs transition-colors ${canUploadImage ? "bg-blue-600 hover:bg-blue-500 cursor-pointer" : "bg-gray-700 text-gray-400 cursor-not-allowed"
                       }`}
+                    data-demo-id="clinic-pick-file"
                   >
                     파일 선택
                   </button>
@@ -908,8 +925,16 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                     />
                   </Suspense>
                 )}
-                <span className="text-xs text-gray-300">{selectedFile?.name ?? "선택된 파일 없음"}</span>
-                <Button onClick={handleUploadImage} disabled={!selectedFile || !canUploadImage || isActionLoading} className="py-1 text-xs">
+                {/* data-demo-id 는 파일을 골랐을 때만 붙는다 — 데모 가이드가 '업로드' 차례인지 아는 표식이다. */}
+                <span className="text-xs text-gray-300" data-demo-id={selectedFile ? "clinic-file-picked" : undefined}>
+                  {selectedFile?.name ?? "선택된 파일 없음"}
+                </span>
+                <Button
+                  onClick={handleUploadImage}
+                  disabled={!selectedFile || !canUploadImage || isActionLoading}
+                  className="py-1 text-xs"
+                  data-demo-id="clinic-upload"
+                >
                   업로드
                 </Button>
                 {/* 분석 모델 선택. 옵션은 ANALYSIS_TYPE_LABELS 에서 뽑아 라벨·코드가 한 곳에서만 관리되게 한다. */}
@@ -925,7 +950,12 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                     <option key={type} value={type}>{ANALYSIS_TYPE_LABELS[type]}</option>
                   ))}
                 </select>
-                <Button onClick={handleAnalyze} disabled={!canAnalyze || selectedImageIds.length === 0 || isActionLoading} className="py-1 text-xs">
+                <Button
+                  onClick={handleAnalyze}
+                  disabled={!canAnalyze || selectedImageIds.length === 0 || isActionLoading}
+                  className="py-1 text-xs"
+                  data-demo-id="clinic-analyze"
+                >
                   {isActionLoading ? "분석 중..." : "AI 분석"}
                 </Button>
               </div>
@@ -941,7 +971,12 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                     이미지를 올리기 전에 진료를 시작해야 합니다. 진료 현황의 접수 행을 더블클릭하거나 오른쪽 버튼을 누르세요.
                   </p>
                   {/* 접수번호로 찾아 연 내원은 대기 목록에서 행을 다시 찾지 않고 여기서 바로 시작한다. */}
-                  <Button onClick={() => void handleStartVisit()} disabled={isActionLoading} className="shrink-0 px-3 py-1 text-xs">
+                  <Button
+                    onClick={() => void handleStartVisit()}
+                    disabled={isActionLoading}
+                    className="shrink-0 px-3 py-1 text-xs"
+                    data-demo-id="clinic-start"
+                  >
                     진료 시작
                   </Button>
                 </div>
@@ -1288,7 +1323,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                         </div>
                         {selectedKcds.length > 0 ? (
                           selectedKcds.map((k) => (
-                            <div key={k.id} className="grid grid-cols-[52px_74px_1fr_48px] items-center border-t border-gray-800 px-2 py-1.5 text-xs">
+                            <div key={k.id} className="grid grid-cols-[52px_74px_1fr_48px] items-center border-t border-gray-800 px-2 py-1.5 text-xs" data-demo-id="clinic-kcd-row">
                               <label className="flex items-center gap-1.5 text-[10px] text-gray-300">
                                 <input
                                   type="radio"
@@ -1318,6 +1353,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                       <button
                         onClick={() => setKcdModalOpen(true)}
                         className="w-full px-2 py-1.5 rounded border border-dashed border-gray-600 text-xs text-gray-400 hover:border-blue-500 hover:text-blue-300 transition-colors text-left"
+                        data-demo-id="clinic-kcd-open"
                       >
                         + 상병코드 검색 (클릭하여 추가)
                       </button>
@@ -1361,6 +1397,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                         }}
                         disabled={selectedKcds.length === 0 || isCommentLoading || isActionLoading}
                         className="w-full px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-xs text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        data-demo-id="clinic-comment"
                       >
                         {isCommentLoading ? "AI 분석 중..." : "AI 처방 코멘트 생성"}
                       </button>
@@ -1368,7 +1405,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                         <p className="text-[11px] text-amber-300">{aiCommentError}</p>
                       )}
                       {aiComment && (
-                        <div className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-1.5 flex flex-col gap-1.5">
+                        <div className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2 py-1.5 flex flex-col gap-1.5" data-demo-id="clinic-comment-box">
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] text-indigo-400 font-medium">
                               AI 처방 코멘트{aiComment.edited && <span className="ml-1 text-yellow-400">(수정됨)</span>}
@@ -1414,6 +1451,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                               onChange={(e) => setDrugDosage(e.target.value)}
                               placeholder="1일 2회 도포"
                               className="min-w-0 rounded border border-gray-600 bg-side-bg px-2 py-1 text-xs text-white focus:border-blue-500 focus:outline-none"
+                              data-demo-id="clinic-drug-dosage"
                             />
                             <input
                               type="number"
@@ -1438,6 +1476,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                       <button
                         onClick={() => setDrugModalOpen(true)}
                         className="w-full px-2 py-1.5 rounded border border-dashed border-gray-600 text-xs text-gray-400 hover:border-blue-500 hover:text-blue-300 transition-colors text-left"
+                        data-demo-id="clinic-drug-open"
                       >
                         + 약품 검색 (클릭하여 선택)
                       </button>
@@ -1459,6 +1498,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                       onClick={handleSavePrescription}
                       disabled={selectedKcds.length === 0 || !selectedDrug || isActionLoading}
                       className="py-1.5 text-xs w-full"
+                      data-demo-id="clinic-save"
                     >
                       처방 저장
                     </Button>
@@ -1471,7 +1511,7 @@ useEffect(() => { setImageViewMode("none"); setActiveCropRank(null); setThumbPag
                     <p className="text-[10px] text-blue-400 font-medium">처방 저장됨</p>
                     <PrescriptionSummary prescription={prescription} />
                     {isDoctor && (
-                      <Button onClick={handleComplete} disabled={isActionLoading} className="py-2 text-xs w-full">
+                      <Button onClick={handleComplete} disabled={isActionLoading} className="py-2 text-xs w-full" data-demo-id="clinic-complete">
                         진료 완료
                       </Button>
                     )}

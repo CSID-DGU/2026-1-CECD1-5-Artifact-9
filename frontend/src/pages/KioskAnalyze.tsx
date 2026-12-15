@@ -344,7 +344,7 @@ export default function KioskAnalyze() {
           )}
 
           <div className="flex w-full flex-col gap-2">
-            <Button onClick={() => setConfirmed(true)} className="w-full">
+            <Button onClick={() => setConfirmed(true)} className="w-full" data-demo-id="kiosk-confirm">
               예, 시작하기
             </Button>
             <button
@@ -429,6 +429,7 @@ export default function KioskAnalyze() {
                   onClick={openGalleryPicker}
                   disabled={loading}
                   className="rounded bg-blue-500 px-3 py-3 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  data-demo-id="kiosk-pick-file"
                 >
                   파일 선택
                 </button>
@@ -441,7 +442,11 @@ export default function KioskAnalyze() {
                   사진 촬영
                 </button>
               </div>
-              <p className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-center text-[11px] text-gray-300">
+              {/* data-demo-id 는 사진을 골랐을 때만 붙는다 — 데모 가이드가 '분석하기' 차례인지 아는 표식이다. */}
+              <p
+                className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-center text-[11px] text-gray-300"
+                data-demo-id={file ? "kiosk-file-picked" : undefined}
+              >
                 {file ? file.name : "갤러리에서 선택하거나 카메라로 촬영해 주세요."}
               </p>
               <p className="text-center text-[11px] text-gray-400">{target.guide}</p>
@@ -491,6 +496,7 @@ export default function KioskAnalyze() {
                 onClick={handleAnalyze}
                 disabled={!file || loading || detecting}
                 className="w-full"
+                data-demo-id="kiosk-analyze"
               >
                 {loading ? "분석 및 히트맵 생성 중..." : detecting ? "사진 확인 중..." : "분석하기"}
               </Button>

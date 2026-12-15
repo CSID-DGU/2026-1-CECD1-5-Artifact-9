@@ -377,7 +377,13 @@ export default function Certificate() {
     (selectedType === "TREATMENT_CONFIRMATION" || prescription !== null);
 
   return (
-    <div className="flex-1 p-[8px] flex gap-[8px] overflow-hidden">
+    // data-demo-* 는 데모 체험 가이드가 읽는 표식이다(demo/guideActions.ts) — 지금 고른 내원과 요청 중인지를 알린다. 동작에는 영향이 없다.
+    <div
+      className="flex-1 p-[8px] flex gap-[8px] overflow-hidden"
+      data-demo-id="certificate"
+      data-demo-key={selectedVisit?.id}
+      data-demo-busy={busy ? "" : undefined}
+    >
       {/* ------------------------------------------------------------ */}
       {/* 좌측: 환자 → 내원 → 발급이력                                   */}
       {/* ------------------------------------------------------------ */}
@@ -390,8 +396,9 @@ export default function Certificate() {
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               placeholder="이름 또는 접수번호 (예: 56)"
               className="flex-1 min-w-0 px-3 py-1.5 rounded bg-side-bg border border-gray-600 text-sm text-white focus:outline-none focus:border-blue-500"
+              data-demo-id="cert-search-input"
             />
-            <Button onClick={handleSearch} disabled={busy === "search"}>
+            <Button onClick={handleSearch} disabled={busy === "search"} data-demo-id="cert-search-submit">
               {busy === "search" ? "검색중" : "검색"}
             </Button>
           </div>
@@ -411,6 +418,8 @@ export default function Certificate() {
                         ? "border-blue-500 bg-blue-500/10"
                         : "border-gray-700 bg-side-bg hover:border-gray-500"
                     }`}
+                    data-demo-id="cert-patient"
+                    data-demo-key={p.id}
                   >
                     <div className="text-xs text-white font-medium">{p.name}</div>
                     <div className="text-[10px] text-gray-400">
@@ -438,6 +447,8 @@ export default function Certificate() {
                           ? "border-blue-500 bg-blue-500/10"
                           : "border-gray-700 bg-side-bg hover:border-gray-500"
                       }`}
+                      data-demo-id="cert-visit"
+                      data-demo-key={v.id}
                     >
                       <div className="text-xs text-white">{formatDateTime(v.visitDate)}</div>
                       <div className="text-[10px] text-gray-400">
@@ -556,6 +567,8 @@ export default function Certificate() {
                       ? "border-blue-500 bg-blue-500/10"
                       : "border-gray-700 bg-side-bg hover:border-gray-500"
                   }`}
+                  data-demo-id="cert-type"
+                  data-demo-key={t.type}
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-white font-medium">{t.label}</span>
@@ -634,13 +647,14 @@ export default function Certificate() {
                       onClick={handleDraft}
                       disabled={busy === "draft"}
                       className="px-2 py-1 text-[11px]"
+                      data-demo-id="cert-draft"
                     >
                       {busy === "draft" ? "생성중..." : "AI 초안"}
                     </Button>
                   </div>
 
                   {draftOrigin && (
-                    <p className="text-[10px] text-amber-300 leading-relaxed">
+                    <p className="text-[10px] text-amber-300 leading-relaxed" data-demo-id="cert-draft-note">
                       AI 초안입니다. 반드시 검토·수정한 뒤 발급하세요.
                       {isDraftEdited(draftOrigin, form) && (
                         <span className="text-green-300"> (수정됨)</span>
@@ -684,7 +698,7 @@ export default function Certificate() {
                 </Field>
               )}
 
-              <Button onClick={handleIssue} disabled={!canIssueSelectedType || busy === "issue"}>
+              <Button onClick={handleIssue} disabled={!canIssueSelectedType || busy === "issue"} data-demo-id="cert-issue">
                 {busy === "issue" ? "발급중..." : "발급"}
               </Button>
               <p className="text-[10px] text-gray-500 leading-relaxed">

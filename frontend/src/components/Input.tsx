@@ -13,6 +13,8 @@ export const Input = ({
   autoComplete,
   required = false,
   maxLength,
+  "data-demo-id": demoId,
+  "data-demo-key": demoKey,
 }: InputProps) => {
   // label과 input을 id로 묶어 라벨을 눌러도 입력칸에 포커스가 가게 한다(스크린리더도 이 연결을 읽는다).
   const inputId = useId();
@@ -34,6 +36,8 @@ export const Input = ({
         autoComplete={autoComplete}
         required={required}
         maxLength={maxLength}
+        data-demo-id={demoId}
+        data-demo-key={demoKey}
         className={`flex-1 px-3 py-1.5 rounded bg-side-bg border border-gray-600 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       />
     </div>
